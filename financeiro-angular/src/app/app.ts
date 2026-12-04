@@ -1,8 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-type Section = 'parametros' | 'perfis' | 'predefinicoes' | 'alertas' | 'backup';
-interface Profile { id: string; shortName: string; fullName: string; email: string; role: string; }
+type CrudSection = 'parametros' | 'perfis' | 'predefinicoes' | 'alertas';
+type Section = CrudSection | 'backup';
+type Field = { key: string; label: string; type?: 'text' | 'email' | 'number'; required?: boolean; placeholder?: string; help?: string };
+type Entry = { id: string; values: Record<string, string> };
+type SectionConfig = { label: string; singular: string; description: string; eyebrow: string; symbol: string; fields: Field[]; note: string };
 
 @Component({ selector: 'app-root', imports: [FormsModule], templateUrl: './app.html' })
 export class App {
@@ -18,34 +21,84 @@ export class App {
     { id: 'alertas', label: 'Alertas' },
     { id: 'backup', label: 'Backup e restauração' },
   ];
-  compactActions = true;
-  groupPlanning = true;
-  defaultApprover = 'Gestora';
-  info = 70;
-  warning = 85;
-  critical = 100;
-  profiles: Profile[] = [
-    { id: 'admin', shortName: 'Administrador', fullName: 'Administrador operacional', email: '', role: 'Operacional' },
-    { id: 'gestor', shortName: 'Gestora', fullName: 'Gestora estratégica', email: '', role: 'Estratégica' },
-    { id: 'infra', shortName: 'Infraestrutura', fullName: 'Equipe de infraestrutura', email: '', role: 'Compras e entregas' },
-  ];
+  readonly configs: Record<CrudSection, SectionConfig> = {
+    parametros: { label: 'Parâmetros do sistema', singular: 'parâmetro', eyebrow: 'CONFIGURAÇÕES GERAIS', symbol: '⚙', description: 'Organize os parâmetros que poderão orientar a experiência do sistema.', note: 'Os registros são exemplos e ainda não alteram o funcionamento dos módulos.', fields: [
+      { key: 'name', label: 'Nome do parâmetro', required: true, placeholder: 'Ex.: Exibir ações principais' },
+      { key: 'value', label: 'Valor', required: true, placeholder: 'Ex.: Sim' },
+      { key: 'description', label: 'Descrição', placeholder: 'Explique a finalidade do parâmetro' },
+    ] },
+    perfis: { label: 'Perfis', singular: 'perfil', eyebrow: 'USUÁRIOS E PERFIS', symbol: '♙', description: 'Cadastre e organize as identificações dos perfis.', note: 'Os perfis são exemplos e ainda não concedem acesso ou permissões reais.', fields: [
+      { key: 'name', label: 'Nome curto', required: true, placeholder: 'Ex.: Administrador' },
+      { key: 'fullName', label: 'Nome completo', required: true, placeholder: 'Ex.: Administrador operacional' },
+      { key: 'email', label: 'E-mail padrão', type: 'email', placeholder: 'nome@empresa.com.br' },
+      { key: 'role', label: 'Função / título', placeholder: 'Ex.: Operacional' },
+    ] },
+    predefinicoes: { label: 'Predefinições', singular: 'predefinição', eyebrow: 'PREFERÊNCIAS', symbol: '☷', description: 'Cadastre valores iniciais para as futuras jornadas do sistema.', note: 'As predefinições não estão conectadas a fluxos ou permissões reais.', fields: [
+      { key: 'name', label: 'Nome da predefinição', required: true, placeholder: 'Ex.: Aprovador padrão' },
+      { key: 'value', label: 'Valor padrão', required: true, placeholder: 'Ex.: Gestora' },
+      { key: 'description', label: 'Descrição', placeholder: 'Explique quando o valor será usado' },
+    ] },
+    alertas: { label: 'Alertas', singular: 'alerta', eyebrow: 'ACOMPANHAMENTO', symbol: '!', description: 'Cadastre os limites de referência para acompanhar a execução.', note: 'Os alertas são registros de demonstração. Nenhuma notificação real será enviada.', fields: [
+      { key: 'name', label: 'Nome do alerta', required: true, placeholder: 'Ex.: Atenção' },
+      { key: 'threshold', label: 'Limite (%)', type: 'number', required: true, help: 'Informe um valor entre 0 e 100.' },
+      { key: 'description', label: 'Descrição', placeholder: 'Descreva o que precisa de atenção' },
+    ] },
+  };
+  readonly entries = signal<Record<CrudSection, Entry[]>>({
+    parametros: [
+      { id: 'param-1', values: { name: 'Exibir somente as ações principais', value: 'Sim', description: 'Organiza as ações menos frequentes.' } },
+      { id: 'param-2', values: { name: 'Agrupar planejamento por categoria', value: 'Sim', description: 'Mantém itens relacionados organizados em grupos.' } },
+    ],
+    perfis: [
+      { id: 'admin', values: { name: 'Administrador', fullName: 'Administrador operacional', email: '', role: 'Operacional' } },
+      { id: 'gestor', values: { name: 'Gestora', fullName: 'Gestora estratégica', email: '', role: 'Estratégica' } },
+      { id: 'infra', values: { name: 'Infraestrutura', fullName: 'Equipe de infraestrutura', email: '', role: 'Compras e entregas' } },
+    ],
+    predefinicoes: [{ id: 'default-1', values: { name: 'Aprovador padrão', value: 'Gestora', description: 'Referência para o fluxo de aprovação.' } }],
+    alertas: [
+      { id: 'alert-1', values: { name: 'Acompanhar', threshold: '70', description: 'Primeiro nível de acompanhamento.' } },
+      { id: 'alert-2', values: { name: 'Atenção', threshold: '85', description: 'Execução próxima do limite.' } },
+      { id: 'alert-3', values: { name: 'Crítico', threshold: '100', description: 'Limite para sinalização crítica.' } },
+    ],
+  });
+  readonly currentSection = computed<CrudSection | null>(() => this.section() === 'backup' ? null : this.section() as CrudSection);
+  readonly currentConfig = computed(() => { const section = this.currentSection(); return section ? this.configs[section] : null; });
+  readonly currentEntries = computed(() => { const section = this.currentSection(); return section ? this.entries()[section] : []; });
+  readonly formOpen = signal(false);
+  readonly editingId = signal<string | null>(null);
+  draft: Record<string, string | number | null> = {};
+  private nextId = 1;
 
-  select(section: Section) { this.section.set(section); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
+  select(section: Section) { this.section.set(section); this.formOpen.set(false); this.editingId.set(null); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
+  beginCreate() { this.draft = {}; this.editingId.set(null); this.formOpen.set(true); this.clearFeedback(); }
+  beginEdit(entry: Entry) { this.draft = { ...entry.values }; this.editingId.set(entry.id); this.formOpen.set(true); this.clearFeedback(); }
+  cancel() { this.formOpen.set(false); this.editingId.set(null); this.clearFeedback(); }
+  clearFeedback() { this.message.set(''); this.error.set(''); }
+  display(entry: Entry, field: Field): string { const value = entry.values[field.key]; return value ? (field.key === 'threshold' ? value + '%' : value) : '—'; }
   save() {
-    this.error.set('');
-    if (this.section() === 'alertas') {
-      const values = [this.info, this.warning, this.critical];
-      if (values.some(value => typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) || !(this.info < this.warning && this.warning < this.critical)) {
-        this.message.set('');
-        this.error.set('Informe percentuais entre 0 e 100 em ordem crescente: acompanhar, atenção e crítico.');
-        return;
-      }
-    }
-    if (this.section() === 'perfis' && this.profiles.some(profile => !profile.shortName.trim() || !profile.fullName.trim())) {
-      this.message.set('');
-      this.error.set('Preencha o nome curto e o nome completo de cada perfil.');
-      return;
-    }
-    this.message.set('Alterações aplicadas nesta demonstração. Elas serão perdidas ao atualizar a página.');
+    const section = this.currentSection(); const config = this.currentConfig();
+    if (!section || !config) return;
+    const values: Record<string, string> = {};
+    for (const field of config.fields) values[field.key] = String(this.draft[field.key] ?? '').trim();
+    const missing = config.fields.find(field => field.required && !values[field.key]);
+    if (missing) { this.error.set('Preencha o campo “' + missing.label + '”.'); return; }
+    if (section === 'perfis' && values['email'] && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values['email'])) { this.error.set('Informe um e-mail válido.'); return; }
+    if (section === 'alertas' && (!Number.isFinite(Number(values['threshold'])) || Number(values['threshold']) < 0 || Number(values['threshold']) > 100)) { this.error.set('Informe um limite entre 0 e 100%.'); return; }
+    const editing = this.editingId();
+    const duplicate = this.entries()[section].some(entry => entry.id !== editing && entry.values['name'].toLocaleLowerCase('pt-BR') === values['name'].toLocaleLowerCase('pt-BR'));
+    if (duplicate) { this.error.set('Já existe um registro com esse nome nesta seção.'); return; }
+    const updated = editing
+      ? this.entries()[section].map(entry => entry.id === editing ? { ...entry, values } : entry)
+      : [...this.entries()[section], { id: 'demo-' + this.nextId++, values }];
+    this.entries.update(all => ({ ...all, [section]: updated }));
+    this.formOpen.set(false); this.editingId.set(null); this.error.set('');
+    this.message.set(editing ? 'Alteração salva nesta sessão.' : 'Registro criado nesta sessão.');
+  }
+  remove(entry: Entry) {
+    const section = this.currentSection(); const config = this.currentConfig();
+    if (!section || !config || !window.confirm('Excluir ' + config.singular + ' “' + entry.values['name'] + '” desta demonstração?')) return;
+    this.entries.update(all => ({ ...all, [section]: all[section].filter(item => item.id !== entry.id) }));
+    if (this.editingId() === entry.id) { this.formOpen.set(false); this.editingId.set(null); }
+    this.error.set(''); this.message.set('Registro excluído nesta sessão.');
   }
 }
