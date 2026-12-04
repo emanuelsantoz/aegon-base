@@ -5,6 +5,7 @@ type CrudSection = 'parametros' | 'perfis' | 'predefinicoes' | 'alertas';
 type Section = CrudSection | 'backup';
 type Field = { key: string; label: string; type?: 'text' | 'email' | 'number'; required?: boolean; placeholder?: string; help?: string };
 type Entry = { id: string; values: Record<string, string> };
+type Contact = { id: string; name: string; email: string; profileId: string };
 type SectionConfig = { label: string; singular: string; description: string; eyebrow: string; symbol: string; fields: Field[]; note: string };
 
 @Component({ selector: 'app-root', imports: [FormsModule], templateUrl: './app.html' })
@@ -66,10 +67,17 @@ export class App {
   readonly currentEntries = computed(() => { const section = this.currentSection(); return section ? this.entries()[section] : []; });
   readonly formOpen = signal(false);
   readonly editingId = signal<string | null>(null);
+  readonly contacts = signal<Contact[]>([]);
+  readonly contactFormOpen = signal(false);
+  readonly contactEditingId = signal<string | null>(null);
+  readonly contactError = signal('');
+  readonly contactMessage = signal('');
+  contactDraft = { name: '', email: '', profileId: '' };
   draft: Record<string, string | number | null> = {};
   private nextId = 1;
+  private nextContactId = 1;
 
-  select(section: Section) { this.section.set(section); this.formOpen.set(false); this.editingId.set(null); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
+  select(section: Section) { this.section.set(section); this.formOpen.set(false); this.editingId.set(null); this.contactFormOpen.set(false); this.contactEditingId.set(null); this.contactError.set(''); this.contactMessage.set(''); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
   beginCreate() { this.draft = {}; this.editingId.set(null); this.formOpen.set(true); this.clearFeedback(); }
   beginEdit(entry: Entry) { this.draft = { ...entry.values }; this.editingId.set(entry.id); this.formOpen.set(true); this.clearFeedback(); }
   cancel() { this.formOpen.set(false); this.editingId.set(null); this.clearFeedback(); }
@@ -96,9 +104,39 @@ export class App {
   }
   remove(entry: Entry) {
     const section = this.currentSection(); const config = this.currentConfig();
-    if (!section || !config || !window.confirm('Excluir ' + config.singular + ' “' + entry.values['name'] + '” desta demonstração?')) return;
+    if (!section || !config) return;
+    const linked = section === 'perfis' && this.contacts().some(contact => contact.profileId === entry.id);
+    const warning = linked ? ' Os contatos vinculados ficarão sem perfil.' : '';
+    if (!window.confirm('Excluir ' + config.singular + ' “' + entry.values['name'] + '” desta demonstração?' + warning)) return;
     this.entries.update(all => ({ ...all, [section]: all[section].filter(item => item.id !== entry.id) }));
+    if (linked) this.contacts.update(items => items.map(contact => contact.profileId === entry.id ? { ...contact, profileId: '' } : contact));
     if (this.editingId() === entry.id) { this.formOpen.set(false); this.editingId.set(null); }
     this.error.set(''); this.message.set('Registro excluído nesta sessão.');
+  }
+  profileName(profileId: string): string {
+    return this.entries().perfis.find(profile => profile.id === profileId)?.values['name'] || 'Sem vínculo';
+  }
+  beginContact(contact?: Contact) {
+    this.contactDraft = contact ? { name: contact.name, email: contact.email, profileId: contact.profileId } : { name: '', email: '', profileId: '' };
+    this.contactEditingId.set(contact?.id ?? null);
+    this.contactFormOpen.set(true); this.contactError.set(''); this.contactMessage.set('');
+  }
+  cancelContact() { this.contactFormOpen.set(false); this.contactEditingId.set(null); this.contactError.set(''); }
+  saveContact() {
+    const name = this.contactDraft.name.trim(); const email = this.contactDraft.email.trim(); const profileId = this.contactDraft.profileId;
+    if (!name || !email) { this.contactError.set('Preencha o nome e o e-mail do contato.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { this.contactError.set('Informe um e-mail válido.'); return; }
+    if (profileId && !this.entries().perfis.some(profile => profile.id === profileId)) { this.contactError.set('Selecione um perfil disponível.'); return; }
+    const editing = this.contactEditingId();
+    const contact = { id: editing ?? 'contact-' + this.nextContactId++, name, email, profileId };
+    this.contacts.update(items => editing ? items.map(item => item.id === editing ? contact : item) : [...items, contact]);
+    this.contactFormOpen.set(false); this.contactEditingId.set(null); this.contactError.set('');
+    this.contactMessage.set(editing ? 'Contato atualizado nesta sessão.' : 'Contato adicionado nesta sessão.');
+  }
+  removeContact(contact: Contact) {
+    if (!window.confirm('Excluir o contato “' + contact.name + '” desta demonstração?')) return;
+    this.contacts.update(items => items.filter(item => item.id !== contact.id));
+    if (this.contactEditingId() === contact.id) this.cancelContact();
+    this.contactError.set(''); this.contactMessage.set('Contato excluído nesta sessão.');
   }
 }

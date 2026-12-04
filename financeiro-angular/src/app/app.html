@@ -37,6 +37,29 @@
               <div class="status-note"><span aria-hidden="true">i</span><p>{{ config.note }}</p></div>
             </section>
           }
+          @if (section() === 'predefinicoes') {
+            <section class="settings-card contacts-card" aria-labelledby="contacts-title">
+              <div class="card-heading"><div><p class="eyebrow">CONTATOS DE SOLICITAÇÃO</p><h2 id="contacts-title">E-mails usados nos pedidos</h2><p>Cadastre os contatos de referência e, se desejar, vincule cada um a um perfil.</p></div><span class="section-symbol" aria-hidden="true">✉</span></div>
+              <div class="section-divider"></div>
+              <div class="crud-toolbar"><div><h3>Contatos cadastrados</h3><p>{{ contacts().length }} {{ contacts().length === 1 ? 'contato nesta sessão' : 'contatos nesta sessão' }}</p></div>@if (!contactFormOpen()) { <button type="button" class="button primary" (click)="beginContact()">+ Adicionar contato</button> }</div>
+              @if (contactFormOpen()) {
+                <form class="crud-form" (ngSubmit)="saveContact()" novalidate>
+                  <div class="crud-form-heading"><p class="eyebrow">{{ contactEditingId() ? 'ALTERAR' : 'NOVO CONTATO' }}</p><h3>{{ contactEditingId() ? 'Editar contato' : 'Adicionar contato' }}</h3></div>
+                  <div class="form-grid crud-fields">
+                    <div class="field"><label for="contact-name">Nome / identificação <span class="required">*</span></label><input id="contact-name" name="contactName" [(ngModel)]="contactDraft.name" maxlength="120" placeholder="Ex.: Gestora" required></div>
+                    <div class="field"><label for="contact-email">E-mail <span class="required">*</span></label><input id="contact-email" name="contactEmail" type="email" [(ngModel)]="contactDraft.email" maxlength="254" placeholder="nome@empresa.com.br" required></div>
+                    <div class="field"><label for="contact-profile">Vincular ao perfil <span class="optional">(opcional)</span></label><select id="contact-profile" name="contactProfile" [(ngModel)]="contactDraft.profileId"><option value="">Sem vínculo</option>@for (profile of entries().perfis; track profile.id) { <option [value]="profile.id">{{ profile.values['name'] }}</option> }</select><small>Os perfis disponíveis vêm da seção Perfis.</small></div>
+                  </div>
+                  @if (contactError()) { <div class="feedback error-box" role="alert">{{ contactError() }}</div> }
+                  <div class="crud-form-actions"><button type="button" class="button secondary" (click)="cancelContact()">Cancelar</button><button type="submit" class="button primary">{{ contactEditingId() ? 'Salvar alterações' : 'Adicionar contato' }}</button></div>
+                </form>
+              }
+              @if (contactMessage()) { <div class="feedback success" role="status">{{ contactMessage() }}</div> }
+              @if (contacts().length === 0) { <div class="crud-empty"><h3>Nenhum contato cadastrado</h3><p>Adicione o primeiro contato de solicitação.</p></div> }
+              @else { <div class="crud-list">@for (contact of contacts(); track contact.id) { <article class="crud-entry"><div class="crud-entry-content"><h3>{{ contact.name }}</h3><div class="crud-details"><div><span>E-mail</span><strong>{{ contact.email }}</strong></div><div><span>Perfil</span><strong>{{ profileName(contact.profileId) }}</strong></div></div></div><div class="crud-entry-actions"><button type="button" class="button secondary compact" (click)="beginContact(contact)" [attr.aria-label]="'Editar contato ' + contact.name">Editar</button><button type="button" class="button delete-button compact" (click)="removeContact(contact)" [attr.aria-label]="'Excluir contato ' + contact.name">Excluir</button></div></article> }</div> }
+              <div class="status-note"><span aria-hidden="true">i</span><p>Os contatos são de demonstração. A integração com pedidos será feita quando esses módulos forem migrados.</p></div>
+            </section>
+          }
           @if (section() === 'backup') {
             <section class="settings-card" aria-labelledby="backup-title"><div class="card-heading"><div><p class="eyebrow">SEGURANÇA DOS DADOS</p><h2 id="backup-title">Backup e restauração</h2><p>Gerencie cópias e recuperação dos dados quando a conexão com o servidor estiver disponível.</p></div><span class="section-symbol" aria-hidden="true">☁</span></div><div class="section-divider"></div><div class="backup-empty"><div class="backup-icon" aria-hidden="true">↥</div><h3>Funcionalidade em preparação</h3><p>O backup e a restauração serão implementados com o backend. Nesta etapa, não existe uma base para exportar ou restaurar.</p><div class="backup-actions"><button class="button secondary" type="button" disabled>Exportar backup</button><button class="button secondary" type="button" disabled>Restaurar backup</button></div></div></section>
           }
