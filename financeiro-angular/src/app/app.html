@@ -60,6 +60,30 @@
               <div class="status-note"><span aria-hidden="true">i</span><p>Os contatos são de demonstração. A integração com pedidos será feita quando esses módulos forem migrados.</p></div>
             </section>
           }
+          @if (section() === 'predefinicoes') {
+            <section class="settings-card contacts-card" aria-labelledby="donation-title">
+              <div class="card-heading"><div><p class="eyebrow">REGRAS DE DOAÇÃO</p><h2 id="donation-title">Recorrência padrão</h2><p>Configure a quantidade de pedidos, o intervalo mínimo e o canal de solicitação.</p></div><span class="section-symbol" aria-hidden="true">♡</span></div>
+              <div class="section-divider"></div>
+              @if (donationFormOpen()) {
+                <form class="crud-form" (ngSubmit)="saveDonationRules()" novalidate>
+                  <div class="crud-form-heading"><p class="eyebrow">{{ donationRules() ? 'ALTERAR REGRAS' : 'NOVAS REGRAS' }}</p><h3>Definir recorrência</h3></div>
+                  <div class="form-grid crud-fields">
+                    <div class="field"><label for="donation-max">Máximo de pedidos por ano <span class="required">*</span></label><input id="donation-max" name="donationMax" type="number" min="1" step="1" [(ngModel)]="donationDraft.maxPerYear" required></div>
+                    <div class="field"><label for="donation-months">Intervalo mínimo (meses) <span class="required">*</span></label><input id="donation-months" name="donationMonths" type="number" min="0" step="1" [(ngModel)]="donationDraft.minMonths" required></div>
+                    <div class="field"><label for="donation-channel">Canal padrão de solicitação <span class="optional">(opcional)</span></label><input id="donation-channel" name="donationChannel" type="email" maxlength="254" [(ngModel)]="donationDraft.channel" placeholder="nome@empresa.com.br"></div>
+                  </div>
+                  @if (donationError()) { <div class="feedback error-box" role="alert">{{ donationError() }}</div> }
+                  <div class="crud-form-actions"><button type="button" class="button secondary" (click)="cancelDonationRules()">Cancelar</button><button type="submit" class="button primary">Salvar regras</button></div>
+                </form>
+              } @else if (donationRules(); as rules) {
+                <div class="crud-list"><article class="crud-entry"><div class="crud-entry-content"><h3>Regras atuais</h3><div class="crud-details"><div><span>Máximo de pedidos por ano</span><strong>{{ rules.maxPerYear }}</strong></div><div><span>Intervalo mínimo</span><strong>{{ rules.minMonths }} {{ rules.minMonths === 1 ? 'mês' : 'meses' }}</strong></div><div><span>Canal padrão de solicitação</span><strong>{{ rules.channel || 'Não informado' }}</strong></div></div></div><div class="crud-entry-actions"><button type="button" class="button secondary compact" (click)="beginDonationRules()">Editar</button><button type="button" class="button delete-button compact" (click)="removeDonationRules()">Excluir</button></div></article></div>
+              } @else {
+                <div class="crud-empty"><h3>Nenhuma regra cadastrada</h3><p>Configure a recorrência para a demonstração.</p><button type="button" class="button primary" style="margin-top:16px" (click)="beginDonationRules()">Adicionar regras</button></div>
+              }
+              @if (donationMessage()) { <div class="feedback success" role="status">{{ donationMessage() }}</div> }
+              <div class="status-note"><span aria-hidden="true">i</span><p>Os valores são de demonstração. A verificação de recorrência será implementada com o módulo de doações.</p></div>
+            </section>
+          }
           @if (section() === 'backup') {
             <section class="settings-card" aria-labelledby="backup-title"><div class="card-heading"><div><p class="eyebrow">SEGURANÇA DOS DADOS</p><h2 id="backup-title">Backup e restauração</h2><p>Gerencie cópias e recuperação dos dados quando a conexão com o servidor estiver disponível.</p></div><span class="section-symbol" aria-hidden="true">☁</span></div><div class="section-divider"></div><div class="backup-empty"><div class="backup-icon" aria-hidden="true">↥</div><h3>Funcionalidade em preparação</h3><p>O backup e a restauração serão implementados com o backend. Nesta etapa, não existe uma base para exportar ou restaurar.</p><div class="backup-actions"><button class="button secondary" type="button" disabled>Exportar backup</button><button class="button secondary" type="button" disabled>Restaurar backup</button></div></div></section>
           }

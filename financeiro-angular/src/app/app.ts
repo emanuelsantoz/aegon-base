@@ -6,6 +6,7 @@ type Section = CrudSection | 'backup';
 type Field = { key: string; label: string; type?: 'text' | 'email' | 'number'; required?: boolean; placeholder?: string; help?: string };
 type Entry = { id: string; values: Record<string, string> };
 type Contact = { id: string; name: string; email: string; profileId: string };
+type DonationRules = { maxPerYear: number; minMonths: number; channel: string };
 type SectionConfig = { label: string; singular: string; description: string; eyebrow: string; symbol: string; fields: Field[]; note: string };
 
 @Component({ selector: 'app-root', imports: [FormsModule], templateUrl: './app.html' })
@@ -73,11 +74,16 @@ export class App {
   readonly contactError = signal('');
   readonly contactMessage = signal('');
   contactDraft = { name: '', email: '', profileId: '' };
+  readonly donationRules = signal<DonationRules | null>({ maxPerYear: 2, minMonths: 5, channel: '' });
+  readonly donationFormOpen = signal(false);
+  readonly donationError = signal('');
+  readonly donationMessage = signal('');
+  donationDraft: { maxPerYear: number | null; minMonths: number | null; channel: string } = { maxPerYear: 2, minMonths: 5, channel: '' };
   draft: Record<string, string | number | null> = {};
   private nextId = 1;
   private nextContactId = 1;
 
-  select(section: Section) { this.section.set(section); this.formOpen.set(false); this.editingId.set(null); this.contactFormOpen.set(false); this.contactEditingId.set(null); this.contactError.set(''); this.contactMessage.set(''); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
+  select(section: Section) { this.section.set(section); this.formOpen.set(false); this.editingId.set(null); this.contactFormOpen.set(false); this.contactEditingId.set(null); this.contactError.set(''); this.contactMessage.set(''); this.donationFormOpen.set(false); this.donationError.set(''); this.donationMessage.set(''); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
   beginCreate() { this.draft = {}; this.editingId.set(null); this.formOpen.set(true); this.clearFeedback(); }
   beginEdit(entry: Entry) { this.draft = { ...entry.values }; this.editingId.set(entry.id); this.formOpen.set(true); this.clearFeedback(); }
   cancel() { this.formOpen.set(false); this.editingId.set(null); this.clearFeedback(); }
@@ -138,5 +144,25 @@ export class App {
     this.contacts.update(items => items.filter(item => item.id !== contact.id));
     if (this.contactEditingId() === contact.id) this.cancelContact();
     this.contactError.set(''); this.contactMessage.set('Contato excluído nesta sessão.');
+  }
+  beginDonationRules() {
+    const rules = this.donationRules();
+    this.donationDraft = rules ? { ...rules } : { maxPerYear: 2, minMonths: 5, channel: '' };
+    this.donationError.set(''); this.donationMessage.set(''); this.donationFormOpen.set(true);
+  }
+  cancelDonationRules() { this.donationFormOpen.set(false); this.donationError.set(''); }
+  saveDonationRules() {
+    const { maxPerYear, minMonths } = this.donationDraft;
+    const channel = this.donationDraft.channel.trim();
+    if (maxPerYear === null || !Number.isSafeInteger(maxPerYear) || maxPerYear < 1) { this.donationError.set('Informe um máximo de pedidos por ano inteiro e maior que zero.'); return; }
+    if (minMonths === null || !Number.isSafeInteger(minMonths) || minMonths < 0) { this.donationError.set('Informe um intervalo mínimo em meses inteiro e igual ou maior que zero.'); return; }
+    if (channel && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(channel)) { this.donationError.set('Informe um e-mail válido para o canal de solicitação.'); return; }
+    this.donationRules.set({ maxPerYear, minMonths, channel }); this.donationFormOpen.set(false); this.donationError.set('');
+    this.donationMessage.set('Regras de doação salvas nesta sessão.');
+  }
+  removeDonationRules() {
+    if (!window.confirm('Excluir as regras de doação desta demonstração?')) return;
+    this.donationRules.set(null); this.donationFormOpen.set(false); this.donationError.set('');
+    this.donationMessage.set('Regras de doação excluídas nesta sessão.');
   }
 }
