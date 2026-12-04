@@ -7,6 +7,7 @@ interface Profile { id: string; shortName: string; fullName: string; email: stri
 @Component({ selector: 'app-root', imports: [FormsModule], templateUrl: './app.html' })
 export class App {
   readonly menuOpen = signal(false);
+  readonly settingsExpanded = signal(true);
   readonly section = signal<Section>('parametros');
   readonly message = signal('');
   readonly error = signal('');

@@ -5,7 +5,8 @@
     <div class="workspace"><span class="workspace-mark">A</span><span><strong>Minha empresa</strong><small>Ambiente de demonstração</small></span></div>
     <nav aria-label="Menu principal">
       <p class="nav-label">ADMINISTRAÇÃO</p>
-      <button type="button" class="nav-item active nav-button" aria-current="page" (click)="select('parametros')"><span class="nav-icon" aria-hidden="true">⚙</span>Configurações</button>
+      <button type="button" class="nav-item active nav-button" [attr.aria-expanded]="settingsExpanded()" aria-controls="settings-submenu" (click)="settingsExpanded.set(!settingsExpanded())"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-parent-label">Configurações</span><span class="nav-chevron" aria-hidden="true">{{ settingsExpanded() ? '⌃' : '⌄' }}</span></button>
+      @if (settingsExpanded()) { <div class="settings-submenu" id="settings-submenu" aria-label="Seções de configurações">@for (item of sections; track item.id) { <button type="button" class="submenu-item" [class.selected]="section() === item.id" [attr.aria-current]="section() === item.id ? 'page' : null" (click)="select(item.id)"><span>{{ item.label }}</span></button> }</div> }
     </nav>
     <div class="sidebar-bottom"><span class="avatar">DE</span><span><strong>Perfil de demonstração</strong><small>Dados apenas nesta sessão</small></span></div>
   </aside>
@@ -16,7 +17,6 @@
       <div class="page-heading"><div><p class="eyebrow">ADMINISTRAÇÃO</p><h1>Configurações</h1><p class="intro">Organize os parâmetros, perfis e preferências do sistema em um só lugar.</p></div></div>
       <div class="demo-notice"><span class="info-icon">i</span><p><strong>Ambiente de demonstração.</strong> As alterações ficam apenas nesta página e são perdidas ao atualizar. Não há conexão com o backend.</p></div>
       <div class="settings-layout">
-        <nav class="settings-nav" aria-label="Seções de configurações"><div class="settings-nav-title">CONFIGURAÇÕES</div>@for (item of sections; track item.id) { <button type="button" class="settings-link" [class.selected]="section() === item.id" [attr.aria-current]="section() === item.id ? 'page' : null" (click)="select(item.id)"><span>{{ item.label }}</span><span aria-hidden="true">›</span></button> }</nav>
         <div class="settings-content">
           @if (section() === 'parametros') {
             <section class="settings-card" aria-labelledby="settings-title"><div class="card-heading"><div><p class="eyebrow">CONFIGURAÇÕES GERAIS</p><h2 id="settings-title">Parâmetros do sistema</h2><p>Defina como a interface organiza as informações no dia a dia.</p></div><span class="section-symbol" aria-hidden="true">⚙</span></div>
