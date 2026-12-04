@@ -2,7 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 type CrudSection = 'parametros' | 'perfis' | 'predefinicoes' | 'alertas';
-type Section = CrudSection | 'backup';
+type Section = CrudSection | 'backup' | 'relatorios';
 type Field = { key: string; label: string; type?: 'text' | 'email' | 'number'; required?: boolean; placeholder?: string; help?: string };
 type Entry = { id: string; values: Record<string, string> };
 type Contact = { id: string; name: string; email: string; profileId: string };
@@ -16,12 +16,19 @@ export class App {
   readonly section = signal<Section>('parametros');
   readonly message = signal('');
   readonly error = signal('');
-  readonly sections: { id: Section; label: string }[] = [
+  readonly sections: { id: CrudSection | 'backup'; label: string }[] = [
     { id: 'parametros', label: 'Parâmetros do sistema' },
     { id: 'perfis', label: 'Perfis' },
     { id: 'predefinicoes', label: 'Predefinições' },
     { id: 'alertas', label: 'Alertas' },
     { id: 'backup', label: 'Backup e restauração' },
+  ];
+  readonly reports = [
+    { category: 'Orçamento', title: 'Consulta orçamentária', description: 'Itens, aprovado, realizado, comprometido e saldo.' },
+    { category: 'Lançamentos', title: 'Execução mensal', description: 'Histórico, fornecedor, documento, origem e valores por período.' },
+    { category: 'Planejamento', title: 'Planejamento anual', description: 'Base, regra, proposta, aprovação e orçamento vigente.' },
+    { category: 'Doações', title: 'Apoios comunitários', description: 'Beneficiários, finalidade, valores e situação.' },
+    { category: 'Estoque', title: 'Posição atual de estoque', description: 'Quantidade atual, mínimo, alvo e sugestão de compra.' },
   ];
   readonly configs: Record<CrudSection, SectionConfig> = {
     parametros: { label: 'Parâmetros do sistema', singular: 'parâmetro', eyebrow: 'CONFIGURAÇÕES GERAIS', symbol: '⚙', description: 'Organize os parâmetros que poderão orientar a experiência do sistema.', note: 'Os registros são exemplos e ainda não alteram o funcionamento dos módulos.', fields: [
@@ -63,7 +70,7 @@ export class App {
       { id: 'alert-3', values: { name: 'Crítico', threshold: '100', description: 'Limite para sinalização crítica.' } },
     ],
   });
-  readonly currentSection = computed<CrudSection | null>(() => this.section() === 'backup' ? null : this.section() as CrudSection);
+  readonly currentSection = computed<CrudSection | null>(() => this.section() === 'backup' || this.section() === 'relatorios' ? null : this.section() as CrudSection);
   readonly currentConfig = computed(() => { const section = this.currentSection(); return section ? this.configs[section] : null; });
   readonly currentEntries = computed(() => { const section = this.currentSection(); return section ? this.entries()[section] : []; });
   readonly formOpen = signal(false);
