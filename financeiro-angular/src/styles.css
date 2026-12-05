@@ -28,3 +28,4 @@
 
 /* Indicador e controle da categoria Configurações. */
 .sidebar .nav-group-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 24px);min-height:36px;margin:18px 12px 4px;padding:0;border:0;background:transparent;color:#a8c0da;text-align:left;cursor:pointer}.sidebar .nav-group-toggle:hover{color:#fff}.sidebar .nav-group-toggle:focus-visible{outline:2px solid #ffc126;outline-offset:3px;border-radius:4px}.nav-group-chevron{flex:none;transform:rotate(0deg);transition:transform .2s ease}.nav-group-chevron.expanded{transform:rotate(180deg)}#settings-options[hidden]{display:none}
+#reports-options[hidden]{display:none}

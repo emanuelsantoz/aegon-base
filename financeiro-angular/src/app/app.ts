@@ -13,6 +13,7 @@ type SectionConfig = { label: string; singular: string; description: string; eye
 export class App {
   readonly menuOpen = signal(false);
   readonly settingsExpanded = signal(true);
+  readonly reportsExpanded = signal(true);
   readonly section = signal<Section>('parametros');
   readonly message = signal('');
   readonly error = signal('');
