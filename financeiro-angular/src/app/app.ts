@@ -1,19 +1,21 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Infrastructure } from './infrastructure/infrastructure';
 
 type CrudSection = 'parametros' | 'perfis' | 'predefinicoes' | 'alertas';
-type Section = CrudSection | 'backup' | 'relatorios';
+type Section = CrudSection | 'backup' | 'relatorios' | 'infraestrutura';
 type Field = { key: string; label: string; type?: 'text' | 'email' | 'number'; required?: boolean; placeholder?: string; help?: string };
 type Entry = { id: string; values: Record<string, string> };
 type Contact = { id: string; name: string; email: string; profileId: string };
 type DonationRules = { maxPerYear: number; minMonths: number; channel: string };
 type SectionConfig = { label: string; singular: string; description: string; eyebrow: string; symbol: string; fields: Field[]; note: string };
 
-@Component({ selector: 'app-root', imports: [FormsModule], templateUrl: './app.html' })
+@Component({ selector: 'app-root', imports: [FormsModule, Infrastructure], templateUrl: './app.html' })
 export class App {
   readonly menuOpen = signal(false);
   readonly settingsExpanded = signal(true);
   readonly reportsExpanded = signal(true);
+  readonly infrastructureExpanded = signal(true);
   readonly section = signal<Section>('parametros');
   readonly message = signal('');
   readonly error = signal('');
@@ -71,7 +73,7 @@ export class App {
       { id: 'alert-3', values: { name: 'Crítico', threshold: '100', description: 'Limite para sinalização crítica.' } },
     ],
   });
-  readonly currentSection = computed<CrudSection | null>(() => this.section() === 'backup' || this.section() === 'relatorios' ? null : this.section() as CrudSection);
+  readonly currentSection = computed<CrudSection | null>(() => this.section() === 'backup' || this.section() === 'relatorios' || this.section() === 'infraestrutura' ? null : this.section() as CrudSection);
   readonly currentConfig = computed(() => { const section = this.currentSection(); return section ? this.configs[section] : null; });
   readonly currentEntries = computed(() => { const section = this.currentSection(); return section ? this.entries()[section] : []; });
   readonly formOpen = signal(false);

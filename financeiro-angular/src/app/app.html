@@ -4,6 +4,8 @@
     <div class="brand"><img src="assets/aegon-logo.svg" alt="Aegon"><span>Aegon Works</span></div>
     <div class="workspace"><span class="workspace-mark">A</span><span><strong>Minha empresa</strong><small>Ambiente de demonstração</small></span></div>
     <nav aria-label="Menu principal">
+      <button type="button" class="nav-label nav-group-toggle" [attr.aria-expanded]="infrastructureExpanded()" aria-controls="infra-options" (click)="infrastructureExpanded.set(!infrastructureExpanded())"><span>INFRAESTRUTURA</span><svg class="nav-group-chevron" [class.expanded]="infrastructureExpanded()" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div id="infra-options" [hidden]="!infrastructureExpanded()"><button type="button" class="nav-item nav-button" [class.active]="section() === 'infraestrutura'" [attr.aria-current]="section() === 'infraestrutura' ? 'page' : null" (click)="select('infraestrutura')"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8M12 18v4M7 9h4m3 0h3"/></svg><span class="nav-parent-label">Infraestrutura</span></button></div>
       <button type="button" class="nav-label nav-group-toggle" [attr.aria-expanded]="reportsExpanded()" aria-controls="reports-options" (click)="reportsExpanded.set(!reportsExpanded())"><span>ANÁLISE E RELATÓRIOS</span><svg class="nav-group-chevron" [class.expanded]="reportsExpanded()" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div id="reports-options" [hidden]="!reportsExpanded()">
       <button type="button" class="nav-item nav-button" [class.active]="section() === 'relatorios'" [attr.aria-current]="section() === 'relatorios' ? 'page' : null" (click)="select('relatorios')"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 16v-4M13 16V7M18 16v-6"/></svg><span class="nav-parent-label">Relatórios</span></button>
@@ -28,18 +30,19 @@
     <div class="sidebar-bottom"><span class="avatar">DE</span><span><strong>Perfil de demonstração</strong><small>Dados apenas nesta sessão</small></span></div>
   </aside>
   <div class="main-column">
-    <header class="topbar"><button class="menu-button" type="button" aria-label="Abrir menu" (click)="menuOpen.set(true)">☰</button><div class="top-title">Aegon Works <span>/</span> {{ section() === 'relatorios' ? 'Análise e relatórios' : 'Configurações' }}</div><div class="top-actions"><span class="demo-chip"><span></span> Demonstração</span><span class="top-avatar">DE</span></div></header>
+    <header class="topbar"><button class="menu-button" type="button" aria-label="Abrir menu" (click)="menuOpen.set(true)">☰</button><div class="top-title">Aegon Works <span>/</span> {{ section() === 'relatorios' ? 'Análise e relatórios' : section() === 'infraestrutura' ? 'Infraestrutura' : 'Configurações' }}</div><div class="top-actions"><span class="demo-chip"><span></span> Demonstração</span><span class="top-avatar">DE</span></div></header>
     <main>
       @if (section() === 'relatorios') {
         <div class="breadcrumbs">Análise e relatórios <span>›</span> <strong>Relatórios</strong></div>
         <div class="page-heading"><div><p class="eyebrow">RELATÓRIOS E EXPORTAÇÕES</p><h1>Relatórios</h1><p class="intro">Consulte os relatórios previstos para conferência e acompanhamento das informações.</p></div></div>
         <div class="demo-notice"><span class="info-icon">i</span><p><strong>Relatórios em preparação.</strong> As exportações serão habilitadas quando os módulos e seus dados estiverem integrados.</p></div>
         <section class="reports-grid" aria-label="Relatórios disponíveis na referência">@for (report of reports; track report.title) { <article class="report-card"><div class="report-icon" aria-hidden="true">▤</div><p class="report-category">{{ report.category }}</p><h2>{{ report.title }}</h2><p class="report-description">{{ report.description }}</p><button type="button" class="button secondary report-export" disabled [attr.aria-label]="'Exportar Excel: ' + report.title + ' (em preparação)'">Exportar Excel</button><small>Disponível após a integração</small></article> }</section>
-      } @else {
+      } @else if (section() !== 'infraestrutura') {
       <div class="breadcrumbs">Configurações <span>›</span> <strong>{{ currentConfig()?.label || 'Backup e restauração' }}</strong></div>
       <div class="page-heading"><div><p class="eyebrow">CONFIGURAÇÕES</p><h1>Configurações</h1><p class="intro">Organize os parâmetros, perfis e preferências do sistema em um só lugar.</p></div></div>
       <div class="demo-notice"><span class="info-icon">i</span><p><strong>Ambiente de demonstração.</strong> As alterações ficam apenas nesta página e são perdidas ao atualizar. Não há conexão com o backend.</p></div>
       }
+      <div [hidden]="section() !== 'infraestrutura'"><app-infrastructure></app-infrastructure></div>
       <div class="settings-layout">
         <div class="settings-content">
           @if (currentConfig(); as config) {
