@@ -7,7 +7,7 @@ import { Financial } from './financial/financial';
 
 type CrudSection = 'parametros' | 'perfis' | 'predefinicoes' | 'alertas';
 type OperationsPage = 'aquisicoes' | 'compras' | 'estoque';
-type FinancialPage = 'inicio' | 'orcamento' | 'despesa' | 'lancamentos' | 'planejamento';
+type FinancialPage = 'inicio' | 'orcamento' | 'despesa' | 'lancamentos' | 'planejamento' | 'agenda' | 'aprovacoes' | 'pendencias' | 'documentos';
 type Section = FinancialPage | CrudSection | 'backup' | 'relatorios' | 'infraestrutura' | 'doacoes' | OperationsPage;
 type Field = { key: string; label: string; type?: 'text' | 'email' | 'number'; required?: boolean; placeholder?: string; help?: string };
 type Entry = { id: string; values: Record<string, string> };
@@ -82,7 +82,7 @@ export class App {
       { id: 'alert-3', values: { name: 'Crítico', threshold: '100', description: 'Limite para sinalização crítica.' } },
     ],
   });
-  readonly isFinancial = computed(() => ['inicio', 'orcamento', 'despesa', 'lancamentos', 'planejamento'].includes(this.section()));
+  readonly isFinancial = computed(() => ['inicio', 'orcamento', 'despesa', 'lancamentos', 'planejamento', 'agenda', 'aprovacoes', 'pendencias', 'documentos'].includes(this.section()));
   readonly isOperations = computed(() => ['aquisicoes', 'compras', 'estoque'].includes(this.section()));
   readonly currentSection = computed<CrudSection | null>(() => this.section() === 'backup' || this.section() === 'relatorios' || this.section() === 'infraestrutura' || this.section() === 'doacoes' || this.isOperations() || this.isFinancial() ? null : this.section() as CrudSection);
   readonly currentConfig = computed(() => { const section = this.currentSection(); return section ? this.configs[section] : null; });
@@ -104,8 +104,8 @@ export class App {
   private nextId = 1;
   private nextContactId = 1;
 
-  select(section: Section) { if (['inicio','orcamento','despesa','lancamentos','planejamento'].includes(section)) this.financialPage.set(section as FinancialPage); if (section === 'aquisicoes' || section === 'compras' || section === 'estoque') this.operationsPage.set(section); this.section.set(section); this.formOpen.set(false); this.editingId.set(null); this.contactFormOpen.set(false); this.contactEditingId.set(null); this.contactError.set(''); this.contactMessage.set(''); this.donationFormOpen.set(false); this.donationError.set(''); this.donationMessage.set(''); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
-  selectFinancial(section: string) { if (['inicio','orcamento','despesa','lancamentos','planejamento'].includes(section)) this.select(section as FinancialPage); }
+  select(section: Section) { if (['inicio','orcamento','despesa','lancamentos','planejamento','agenda','aprovacoes','pendencias','documentos'].includes(section)) this.financialPage.set(section as FinancialPage); if (section === 'aquisicoes' || section === 'compras' || section === 'estoque') this.operationsPage.set(section); this.section.set(section); this.formOpen.set(false); this.editingId.set(null); this.contactFormOpen.set(false); this.contactEditingId.set(null); this.contactError.set(''); this.contactMessage.set(''); this.donationFormOpen.set(false); this.donationError.set(''); this.donationMessage.set(''); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
+  selectFinancial(section: string) { if (['inicio','orcamento','despesa','lancamentos','planejamento','agenda','aprovacoes','pendencias','documentos'].includes(section)) this.select(section as FinancialPage); }
   beginCreate() { this.draft = {}; this.editingId.set(null); this.formOpen.set(true); this.clearFeedback(); }
   beginEdit(entry: Entry) { this.draft = { ...entry.values }; this.editingId.set(entry.id); this.formOpen.set(true); this.clearFeedback(); }
   cancel() { this.formOpen.set(false); this.editingId.set(null); this.clearFeedback(); }
