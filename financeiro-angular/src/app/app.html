@@ -4,6 +4,10 @@
     <div class="brand"><img src="assets/aegon-logo.svg" alt="Aegon"><span>Aegon Works</span></div>
     <div class="workspace"><span class="workspace-mark">A</span><span><strong>Minha empresa</strong><small>Ambiente de demonstração</small></span></div>
     <nav aria-label="Menu principal">
+      <button type="button" class="nav-label nav-group-toggle" [attr.aria-expanded]="financialExpanded()" aria-controls="financial-options" (click)="financialExpanded.set(!financialExpanded())"><span>ORÇAMENTO E PLANEJAMENTO</span><svg class="nav-group-chevron" [class.expanded]="financialExpanded()" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <div id="financial-options" [hidden]="!financialExpanded()">
+        @for (item of [{id:'inicio',label:'Visão geral',icon:'⌂'}, {id:'orcamento',label:'Orçamento',icon:'▤'}, {id:'despesa',label:'Registrar despesa',icon:'＋'}, {id:'lancamentos',label:'Lançamentos',icon:'☷'}, {id:'planejamento',label:'Planejamento',icon:'▦'}]; track item.id) { <button type="button" class="nav-item nav-button" [class.active]="section() === item.id" [attr.aria-current]="section() === item.id ? 'page' : null" (click)="selectFinancial(item.id)"><span class="nav-icon" aria-hidden="true">{{item.icon}}</span><span class="nav-parent-label">{{item.label}}</span></button> }
+      </div>
       <button type="button" class="nav-label nav-group-toggle" [attr.aria-expanded]="operationsExpanded()" aria-controls="operations-options" (click)="operationsExpanded.set(!operationsExpanded())"><span>OPERAÇÕES</span><svg class="nav-group-chevron" [class.expanded]="operationsExpanded()" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div id="operations-options" [hidden]="!operationsExpanded()">
         <button type="button" class="nav-item nav-button" [class.active]="section() === 'doacoes'" [attr.aria-current]="section() === 'doacoes' ? 'page' : null" (click)="select('doacoes')"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg><span class="nav-parent-label">Doações e apoios</span></button>
@@ -37,19 +41,20 @@
     <div class="sidebar-bottom"><span class="avatar">DE</span><span><strong>Perfil de demonstração</strong><small>Dados apenas nesta sessão</small></span></div>
   </aside>
   <div class="main-column">
-    <header class="topbar"><button class="menu-button" type="button" aria-label="Abrir menu" (click)="menuOpen.set(true)">☰</button><div class="top-title">Aegon Works <span>/</span> {{ (isOperations() || section() === 'doacoes') ? 'Operações' : section() === 'relatorios' ? 'Análise e relatórios' : section() === 'infraestrutura' ? 'Infraestrutura' : 'Configurações' }}</div><div class="top-actions"><span class="demo-chip"><span></span> Demonstração</span><span class="top-avatar">DE</span></div></header>
+    <header class="topbar"><button class="menu-button" type="button" aria-label="Abrir menu" (click)="menuOpen.set(true)">☰</button><div class="top-title">Aegon Works <span>/</span> {{ isFinancial() ? 'Orçamento e planejamento' : (isOperations() || section() === 'doacoes') ? 'Operações' : section() === 'relatorios' ? 'Análise e relatórios' : section() === 'infraestrutura' ? 'Infraestrutura' : 'Configurações' }}</div><div class="top-actions"><span class="demo-chip"><span></span> Demonstração</span><span class="top-avatar">DE</span></div></header>
     <main>
       @if (section() === 'relatorios') {
         <div class="breadcrumbs">Análise e relatórios <span>›</span> <strong>Relatórios</strong></div>
         <div class="page-heading"><div><p class="eyebrow">RELATÓRIOS E EXPORTAÇÕES</p><h1>Relatórios</h1><p class="intro">Consulte os relatórios previstos para conferência e acompanhamento das informações.</p></div></div>
         <div class="demo-notice"><span class="info-icon">i</span><p><strong>Relatórios em preparação.</strong> As exportações serão habilitadas quando os módulos e seus dados estiverem integrados.</p></div>
         <section class="reports-grid" aria-label="Relatórios disponíveis na referência">@for (report of reports; track report.title) { <article class="report-card"><div class="report-icon" aria-hidden="true">▤</div><p class="report-category">{{ report.category }}</p><h2>{{ report.title }}</h2><p class="report-description">{{ report.description }}</p><button type="button" class="button secondary report-export" disabled [attr.aria-label]="'Exportar Excel: ' + report.title + ' (em preparação)'">Exportar Excel</button><small>Disponível após a integração</small></article> }</section>
-      } @else if (section() !== 'infraestrutura' && section() !== 'doacoes' && !isOperations()) {
+      } @else if (section() !== 'infraestrutura' && section() !== 'doacoes' && !isOperations() && !isFinancial()) {
       <div class="breadcrumbs">Configurações <span>›</span> <strong>{{ currentConfig()?.label || 'Backup e restauração' }}</strong></div>
       <div class="page-heading"><div><p class="eyebrow">CONFIGURAÇÕES</p><h1>Configurações</h1><p class="intro">Organize os parâmetros, perfis e preferências do sistema em um só lugar.</p></div></div>
       <div class="demo-notice"><span class="info-icon">i</span><p><strong>Ambiente de demonstração.</strong> As alterações ficam apenas nesta página e são perdidas ao atualizar. Não há conexão com o backend.</p></div>
       }
       <div [hidden]="section() !== 'infraestrutura'"><app-infrastructure #infra></app-infrastructure></div>
+      <div [hidden]="!isFinancial()"><app-financial [page]="financialPage()" (navigate)="selectFinancial($event)"></app-financial></div>
       <div [hidden]="section() !== 'doacoes'"><app-donations [rules]="donationRules()"></app-donations></div>
       <div [hidden]="!isOperations()"><app-operations [page]="operationsPage()" [infrastructure]="infra" (openInfrastructure)="select('infraestrutura')"></app-operations></div>
       <div class="settings-layout">

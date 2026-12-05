@@ -3,23 +3,27 @@ import { FormsModule } from '@angular/forms';
 import { Infrastructure } from './infrastructure/infrastructure';
 import { Operations } from './operations/operations';
 import { Donations } from './donations/donations';
+import { Financial } from './financial/financial';
 
 type CrudSection = 'parametros' | 'perfis' | 'predefinicoes' | 'alertas';
 type OperationsPage = 'aquisicoes' | 'compras' | 'estoque';
-type Section = CrudSection | 'backup' | 'relatorios' | 'infraestrutura' | 'doacoes' | OperationsPage;
+type FinancialPage = 'inicio' | 'orcamento' | 'despesa' | 'lancamentos' | 'planejamento';
+type Section = FinancialPage | CrudSection | 'backup' | 'relatorios' | 'infraestrutura' | 'doacoes' | OperationsPage;
 type Field = { key: string; label: string; type?: 'text' | 'email' | 'number'; required?: boolean; placeholder?: string; help?: string };
 type Entry = { id: string; values: Record<string, string> };
 type Contact = { id: string; name: string; email: string; profileId: string };
 type DonationRules = { maxPerYear: number; minMonths: number; channel: string };
 type SectionConfig = { label: string; singular: string; description: string; eyebrow: string; symbol: string; fields: Field[]; note: string };
 
-@Component({ selector: 'app-root', imports: [FormsModule, Infrastructure, Operations, Donations], templateUrl: './app.html' })
+@Component({ selector: 'app-root', imports: [FormsModule, Infrastructure, Operations, Donations, Financial], templateUrl: './app.html' })
 export class App {
   readonly menuOpen = signal(false);
   readonly settingsExpanded = signal(true);
   readonly reportsExpanded = signal(true);
   readonly infrastructureExpanded = signal(true);
   readonly operationsExpanded = signal(true);
+  readonly financialExpanded = signal(true);
+  readonly financialPage = signal<FinancialPage>('inicio');
   readonly operationsPage = signal<OperationsPage>('aquisicoes');
   readonly section = signal<Section>('parametros');
   readonly message = signal('');
@@ -78,8 +82,9 @@ export class App {
       { id: 'alert-3', values: { name: 'Crítico', threshold: '100', description: 'Limite para sinalização crítica.' } },
     ],
   });
+  readonly isFinancial = computed(() => ['inicio', 'orcamento', 'despesa', 'lancamentos', 'planejamento'].includes(this.section()));
   readonly isOperations = computed(() => ['aquisicoes', 'compras', 'estoque'].includes(this.section()));
-  readonly currentSection = computed<CrudSection | null>(() => this.section() === 'backup' || this.section() === 'relatorios' || this.section() === 'infraestrutura' || this.section() === 'doacoes' || this.isOperations() ? null : this.section() as CrudSection);
+  readonly currentSection = computed<CrudSection | null>(() => this.section() === 'backup' || this.section() === 'relatorios' || this.section() === 'infraestrutura' || this.section() === 'doacoes' || this.isOperations() || this.isFinancial() ? null : this.section() as CrudSection);
   readonly currentConfig = computed(() => { const section = this.currentSection(); return section ? this.configs[section] : null; });
   readonly currentEntries = computed(() => { const section = this.currentSection(); return section ? this.entries()[section] : []; });
   readonly formOpen = signal(false);
@@ -99,7 +104,8 @@ export class App {
   private nextId = 1;
   private nextContactId = 1;
 
-  select(section: Section) { if (section === 'aquisicoes' || section === 'compras' || section === 'estoque') this.operationsPage.set(section); this.section.set(section); this.formOpen.set(false); this.editingId.set(null); this.contactFormOpen.set(false); this.contactEditingId.set(null); this.contactError.set(''); this.contactMessage.set(''); this.donationFormOpen.set(false); this.donationError.set(''); this.donationMessage.set(''); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
+  select(section: Section) { if (['inicio','orcamento','despesa','lancamentos','planejamento'].includes(section)) this.financialPage.set(section as FinancialPage); if (section === 'aquisicoes' || section === 'compras' || section === 'estoque') this.operationsPage.set(section); this.section.set(section); this.formOpen.set(false); this.editingId.set(null); this.contactFormOpen.set(false); this.contactEditingId.set(null); this.contactError.set(''); this.contactMessage.set(''); this.donationFormOpen.set(false); this.donationError.set(''); this.donationMessage.set(''); this.message.set(''); this.error.set(''); this.menuOpen.set(false); }
+  selectFinancial(section: string) { if (['inicio','orcamento','despesa','lancamentos','planejamento'].includes(section)) this.select(section as FinancialPage); }
   beginCreate() { this.draft = {}; this.editingId.set(null); this.formOpen.set(true); this.clearFeedback(); }
   beginEdit(entry: Entry) { this.draft = { ...entry.values }; this.editingId.set(entry.id); this.formOpen.set(true); this.clearFeedback(); }
   cancel() { this.formOpen.set(false); this.editingId.set(null); this.clearFeedback(); }
