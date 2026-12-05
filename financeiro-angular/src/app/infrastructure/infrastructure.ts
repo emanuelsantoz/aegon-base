@@ -22,6 +22,7 @@ export class Infrastructure {
     return this.orders().filter(order => (!this.filter() || order.status === this.filter()) && (!term || [order.number, order.item, order.requester, order.costCenter].some(value => value.toLocaleLowerCase('pt-BR').includes(term))));
   });
   readonly openOrders = computed(() => this.orders().filter(order => !['Recebido', 'Cancelado'].includes(order.status)).length);
+  readonly awaitingDelivery = computed(() => this.orders().filter(order => ['Compra confirmada', 'Aguardando entrega'].includes(order.status)).length);
   readonly receivedOrders = computed(() => this.orders().filter(order => order.status === 'Recebido').length);
   readonly openMaintenances = computed(() => this.maintenances().filter(item => item.status === 'Solicitada').length);
   readonly selectedOrder = computed(() => this.orders().find(item => item.id === this.selectedId()));
